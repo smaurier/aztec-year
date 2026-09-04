@@ -1,7 +1,7 @@
 {
   "name": "aztec-year",
-  "version": "0.1.0",
-  "description": "Mexica (Aztec) year names for any date: number 1 to 13 and year bearer (Tochtli, Acatl, Tecpatl, Calli). Pure, tiny, tested.",
+  "version": "0.2.0",
+  "description": "Mexica (Aztec) year names for any date: number 1 to 13 and year bearer (Tochtli, Acatl, Tecpatl, Calli), in Nahuatl, English, French and Spanish. Pure, tiny, tested.",
   "keywords": ["aztec", "mexica", "nahuatl", "calendar", "xiuhpohualli", "year bearer", "tonalpohualli", "date"],
   "license": "MIT",
   "author": "Sylvain Maurier",

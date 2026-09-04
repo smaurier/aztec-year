@@ -18,13 +18,46 @@
 export const YEAR_BEARERS = ["acatl", "tecpatl", "calli", "tochtli"] as const;
 export type YearBearer = (typeof YEAR_BEARERS)[number];
 
-/** Names and glosses, for display. */
-export const YEAR_BEARER_INFO: Record<YearBearer, { nahuatl: string; en: string; fr: string; es: string }> = {
-  acatl: { nahuatl: "Acatl", en: "Reed", fr: "Roseau", es: "Cana" },
-  tecpatl: { nahuatl: "Tecpatl", en: "Flint", fr: "Silex", es: "Pedernal" },
-  calli: { nahuatl: "Calli", en: "House", fr: "Maison", es: "Casa" },
-  tochtli: { nahuatl: "Tochtli", en: "Rabbit", fr: "Lapin", es: "Conejo" },
+export const LOCALES = ["nah", "en", "fr", "es"] as const;
+/** nah = Nahuatl (classical orthography, no macrons). */
+export type Locale = (typeof LOCALES)[number];
+
+/** Names and glosses of the year bearers, per locale. */
+export const YEAR_BEARER_INFO: Record<YearBearer, { nahuatl: string; nah: string; en: string; fr: string; es: string }> = {
+  acatl: { nahuatl: "Acatl", nah: "Acatl", en: "Reed", fr: "Roseau", es: "Cana" },
+  tecpatl: { nahuatl: "Tecpatl", nah: "Tecpatl", en: "Flint", fr: "Silex", es: "Pedernal" },
+  calli: { nahuatl: "Calli", nah: "Calli", en: "House", fr: "Maison", es: "Casa" },
+  tochtli: { nahuatl: "Tochtli", nah: "Tochtli", en: "Rabbit", fr: "Lapin", es: "Conejo" },
 };
+
+/** The numbers 1 to 13 in Nahuatl (classical orthography, no macrons;
+ * regional variants exist, for instance eyi / yei, chicuei / chicueyi). */
+export const NAHUATL_NUMBERS: readonly string[] = [
+  "ce",
+  "ome",
+  "yei",
+  "nahui",
+  "macuilli",
+  "chicuace",
+  "chicome",
+  "chicuei",
+  "chiconahui",
+  "matlactli",
+  "matlactli once",
+  "matlactli omome",
+  "matlactli omei",
+];
+
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** The number 1 to 13 as a word in Nahuatl ("Ce", "Ome", ... "Matlactli Omei"). */
+export function nahuatlNumber(n: number): string {
+  const i = Math.round(n) - 1;
+  if (i < 0 || i >= NAHUATL_NUMBERS.length) throw new RangeError("Mexica year numbers go from 1 to 13, got " + n);
+  return NAHUATL_NUMBERS[i].split(" ").map(capitalize).join(" ");
+}
 
 export type AztecYear = {
   /** 1 to 13. */
@@ -32,8 +65,10 @@ export type AztecYear = {
   bearer: YearBearer;
   /** Gregorian year in which this Mexica year began. */
   mexicaYear: number;
-  /** "1 Tochtli", "13 Calli"... */
+  /** "1 Tochtli", "13 Calli"... (numeral + Nahuatl bearer). */
   name: string;
+  /** Fully in Nahuatl: "Ce Tochtli", "Matlactli Omei Calli". */
+  nahuatlName: string;
 };
 
 export type AztecYearOptions = {
@@ -65,7 +100,21 @@ export function aztecYearFromMexicaYear(mexicaYear: number): AztecYear {
   const k = mexicaYear - ANCHOR_YEAR;
   const number = mod(k, 13) + 1;
   const bearer = YEAR_BEARERS[mod(ANCHOR_BEARER_INDEX + k, 4)];
-  return { number, bearer, mexicaYear, name: `${number} ${YEAR_BEARER_INFO[bearer].nahuatl}` };
+  return {
+    number,
+    bearer,
+    mexicaYear,
+    name: `${number} ${YEAR_BEARER_INFO[bearer].nahuatl}`,
+    nahuatlName: `${nahuatlNumber(number)} ${YEAR_BEARER_INFO[bearer].nahuatl}`,
+  };
+}
+
+/** Year name in a locale: "Ce Tochtli" (nah), "1 Rabbit" (en), "1 Lapin" (fr),
+ * "1 Conejo" (es). Nahuatl writes the number as a word, the others keep the
+ * numeral and translate the bearer. */
+export function formatYear(year: AztecYear, locale: Locale = "nah"): string {
+  if (locale === "nah") return year.nahuatlName;
+  return `${year.number} ${YEAR_BEARER_INFO[year.bearer][locale]}`;
 }
 
 /** Year name for any date (default: now). */

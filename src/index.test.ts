@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aztecYear, aztecYearFromMexicaYear, cyclePosition, dotRows, mexicaYearOf, YEAR_BEARERS } from "./index";
+import { aztecYear, aztecYearFromMexicaYear, cyclePosition, dotRows, formatYear, mexicaYearOf, nahuatlNumber, NAHUATL_NUMBERS, YEAR_BEARERS } from "./index";
 
 describe("mexicaYearOf (the Mexica year switches on February 13 by default)", () => {
   it("before the new year we are still in the previous year", () => {
@@ -52,6 +52,33 @@ describe("aztecYear (number 1 to 13 + bearer, correlation 1519 = 1 Acatl)", () =
     expect(cyclePosition(aztecYearFromMexicaYear(1519))).toBe(0);
     expect(cyclePosition(aztecYearFromMexicaYear(1518))).toBe(51);
     expect(cyclePosition(aztecYearFromMexicaYear(1571))).toBe(0);
+  });
+});
+
+describe("Nahuatl (numbers as words, full year names, locales)", () => {
+  it("thirteen numbers, 1 = ce, 10 = matlactli, 13 = matlactli omei", () => {
+    expect(NAHUATL_NUMBERS).toHaveLength(13);
+    expect(nahuatlNumber(1)).toBe("Ce");
+    expect(nahuatlNumber(10)).toBe("Matlactli");
+    expect(nahuatlNumber(13)).toBe("Matlactli Omei");
+    expect(() => nahuatlNumber(14)).toThrow(RangeError);
+    expect(() => nahuatlNumber(0)).toThrow(RangeError);
+  });
+
+  it("the year name fully in Nahuatl", () => {
+    expect(aztecYearFromMexicaYear(2026).nahuatlName).toBe("Ce Tochtli");
+    expect(aztecYearFromMexicaYear(1519).nahuatlName).toBe("Ce Acatl");
+    expect(aztecYearFromMexicaYear(1521).nahuatlName).toBe("Yei Calli");
+    expect(aztecYearFromMexicaYear(2038).nahuatlName).toBe("Matlactli Omei Tecpatl");
+  });
+
+  it("formatYear in the four locales, Nahuatl by default", () => {
+    const y = aztecYearFromMexicaYear(2026);
+    expect(formatYear(y)).toBe("Ce Tochtli");
+    expect(formatYear(y, "nah")).toBe("Ce Tochtli");
+    expect(formatYear(y, "en")).toBe("1 Rabbit");
+    expect(formatYear(y, "fr")).toBe("1 Lapin");
+    expect(formatYear(y, "es")).toBe("1 Conejo");
   });
 });
 

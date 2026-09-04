@@ -2,11 +2,23 @@
 
 Mexica (Aztec) year names for any date. Pure TypeScript, no dependency, tested.
 
-```ts
-import { aztecYear } from "aztec-year";
+```sh
+npm install aztec-year
+# or
+pnpm add aztec-year
+```
 
-aztecYear(new Date(2026, 8, 4)).name; // "1 Tochtli"
-aztecYear(new Date(1521, 7, 13)).name; // "3 Calli" (the fall of Tenochtitlan)
+```ts
+import { aztecYear, formatYear } from "aztec-year";
+
+const year = aztecYear(new Date(2026, 8, 4));
+year.name;              // "1 Tochtli"
+year.nahuatlName;       // "Ce Tochtli"
+formatYear(year, "en"); // "1 Rabbit"
+formatYear(year, "fr"); // "1 Lapin"
+formatYear(year, "es"); // "1 Conejo"
+
+aztecYear(new Date(1521, 7, 13)).nahuatlName; // "Yei Calli" (the fall of Tenochtitlan)
 ```
 
 ## What it computes
@@ -33,15 +45,23 @@ aztecYear(new Date(), { newYear: { month: 3, day: 12 } });
 
 Dates before 1519 are handled by the same arithmetic. Historians disagree on correlations for earlier periods, so treat those results as the projection of the 1519 anchor, nothing more.
 
+## Nahuatl first
+
+The library can be used entirely in Nahuatl. Numbers 1 to 13 are available as words (classical orthography, without macrons: *ce, ome, yei, nahui, macuilli, chicuace, chicome, chicuei, chiconahui, matlactli, matlactli once, matlactli omome, matlactli omei*), year names are built from them (`nahuatlName`), and `formatYear` defaults to the `nah` locale. Regional spellings exist (*eyi* for *yei*, *chicueyi* for *chicuei*); if you need another orthography, `NAHUATL_NUMBERS` is a plain array to map from.
+
+Glosses for the bearers are provided in Nahuatl, English, French and Spanish (`YEAR_BEARER_INFO`).
+
 ## API
 
 ```ts
-aztecYear(date?: Date, options?): { number, bearer, mexicaYear, name }
+aztecYear(date?: Date, options?): { number, bearer, mexicaYear, name, nahuatlName }
 aztecYearFromMexicaYear(year: number): AztecYear
+formatYear(year: AztecYear, locale?: "nah" | "en" | "fr" | "es"): string   // "Ce Tochtli" by default
+nahuatlNumber(n: number): string             // "Ce" ... "Matlactli Omei"
 mexicaYearOf(date: Date, options?): number   // Gregorian year the current Mexica year began
 cyclePosition(year: AztecYear): number       // 0 to 51 in the 52-year cycle
 dotRows(n: number): number[]                 // dots by rows of five, as drawn in the codices
-YEAR_BEARERS, YEAR_BEARER_INFO               // names and glosses (en, fr, es)
+YEAR_BEARERS, YEAR_BEARER_INFO, NAHUATL_NUMBERS, LOCALES
 ```
 
 ## Why
