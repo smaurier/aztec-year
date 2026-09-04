@@ -69,7 +69,7 @@ describe("Nahuatl (numbers as words, full year names, locales)", () => {
     expect(aztecYearFromMexicaYear(2026).nahuatlName).toBe("Ce Tochtli");
     expect(aztecYearFromMexicaYear(1519).nahuatlName).toBe("Ce Acatl");
     expect(aztecYearFromMexicaYear(1521).nahuatlName).toBe("Yei Calli");
-    expect(aztecYearFromMexicaYear(2038).nahuatlName).toBe("Matlactli Omei Tecpatl");
+    expect(aztecYearFromMexicaYear(2038).nahuatlName).toBe("Matlactli Omei Tochtli"); // 2026 + 12 : 13e nombre, 4e porteur
   });
 
   it("formatYear in the four locales, Nahuatl by default", () => {
